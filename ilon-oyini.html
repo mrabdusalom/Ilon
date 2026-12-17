@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ilon — zamonaviy o'yin</title>
+<style>
+:root{
+  --bg:#120F26; --bg2:#1E1A44; --panel:#1B1740; --line:#332D6B;
+  --text:#F2EFFF; --muted:#9B94CF; --food:#FF5E8A; --gold:#FFC857;
+  --a:#3EE6C3; --b:#5B8CFF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Sora","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--text);
+  background:radial-gradient(900px 600px at 80% -10%,#3a2c8f55,transparent),radial-gradient(700px 500px at -10% 110%,#0f6e7a44,transparent),var(--bg);
+  display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none;
+}
+.app{width:100%;max-width:480px;height:100%;max-height:900px;position:relative;padding:18px 16px}
+.screen{position:absolute;inset:0;padding:22px 18px;display:none;flex-direction:column}
+.screen.active{display:flex}
+h1{font-size:44px;line-height:1;letter-spacing:-1.5px;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:26px;letter-spacing:-.5px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5}
+.logo{margin:6vh 0 4vh;display:flex;flex-direction:column;gap:6px}
+.logo svg{width:150px;height:auto;margin-bottom:14px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.row{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  padding:16px 18px;border-radius:16px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;
+  transition:transform .12s,border-color .12s,background .12s;
+}
+.row small{color:var(--muted);font-weight:500;font-size:13px}
+.row:hover,.row:focus-visible{border-color:var(--a);outline:none;transform:translateX(3px)}
+.row:active{transform:scale(.98)}
+.row.main{background:linear-gradient(100deg,var(--a),var(--b));color:#0a1030;border:none;font-size:20px;padding:20px 20px;font-weight:800}
+.row.main small{color:#0a1030aa}
+.back{background:none;border:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer;padding:4px 0 14px;text-align:left}
+.back:hover{color:var(--text)}
+.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+.lv{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:20px;font-weight:700;cursor:pointer;transition:.12s}
+.lv:hover{border-color:var(--a)}
+.lv.sel{background:linear-gradient(135deg,var(--a),var(--b));color:#0a1030;border:none}
+.note{margin-top:16px;color:var(--muted);font-size:14px;line-height:1.5}
+.cards{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.card{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;color:var(--text);font:inherit;cursor:pointer}
+.card b{display:block;font-size:18px;margin-bottom:4px}
+.card span{color:var(--muted);font-size:14px;line-height:1.45}
+.card.sel{border-color:var(--a);background:#1f2a5a}
+.set{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:10px;font-weight:600}
+.sw{width:50px;height:28px;border-radius:20px;background:#3a3470;position:relative;cursor:pointer;border:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--a)}.sw.on::after{left:25px}
+.colors{display:flex;gap:10px}
+.col{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.col.sel{border-color:#fff}
+.score-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:8px}
+.score-row b{font-size:20px}
+.score-row span{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);margin-top:30px;line-height:1.6}
+/* O'yin ekrani */
+#play{padding:14px 10px;align-items:center}
+.hud{width:100%;display:flex;gap:8px;margin-bottom:8px;align-items:stretch}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.stat span{display:block;font-size:11px;color:var(--muted)}
+.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.pbtn{width:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
+.bar{width:100%;height:6px;background:#2a2560;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .25s}
+.boardwrap{position:relative;border-radius:18px;padding:6px;background:linear-gradient(135deg,var(--a),var(--b))}
+canvas{display:block;border-radius:13px;background:#150f33;touch-action:none}
+.overlay{position:absolute;inset:0;border-radius:18px;background:#0d0a1fcc;backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.overlay.show{display:flex}
+.overlay h2{font-size:30px}
+.overlay .row{max-width:260px;justify-content:center}
+.big{font-size:54px;font-weight:800;letter-spacing:-2px;background:linear-gradient(90deg,var(--gold),var(--food));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pad{display:grid;margin-top:12px;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,60px);gap:8px;justify-content:center}
+.pad button{border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:22px;cursor:pointer}
+.pad button:active{background:var(--line)}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ASOSIY MENYU -->
+  <section class="screen active" id="menu">
+    <div class="logo">
+      <svg viewBox="0 0 150 60" fill="none"><path d="M8 46 H44 a10 10 0 0 0 10-10 V30 a10 10 0 0 1 10-10 H100 a10 10 0 0 1 10 10 v4 a10 10 0 0 0 10 10 H132" stroke="url(#g)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="136" cy="44" r="3" fill="#120F26"/><defs><linearGradient id="g" x1="0" x2="150"><stop stop-color="#3EE6C3"/><stop offset="1" stop-color="#5B8CFF"/></linearGradient></defs></svg>
+      <h1>Ilon<span>.</span></h1>
+      <p class="sub">Eski Nokia o'yini, yangi ko'rinishda. Ovqatni yeb o'ssin, darajalar tezlashsin.</p>
+    </div>
+    <div class="list">
+      <button class="row main" data-go="start">O'yinni boshlash <small id="mLevel"></small></button>
+      <button class="row" data-go="levels">Daraja tanlash <small id="mLevel2"></small></button>
+      <button class="row" data-go="modes">O'yin rejimi <small id="mMode"></small></button>
+      <button class="row" data-go="scores">Rekordlar <small id="mBest"></small></button>
+      <button class="row" data-go="settings">Sozlamalar</button>
+      <button class="row" data-go="help">Qanday o'ynaladi</button>
+    </div>
+  </section>
+
+  <!-- DARAJA -->
+  <section class="screen" id="levels">
+    <button class="back" data-go="menu">‹ Menyu</button>
+    <h2>Boshlang'ich daraja</h2>
+    <p class="sub">Daraja qancha baland bo'lsa, ilon shuncha tez yuradi.</p>
+    <div class="grid10" id="lvGrid"></div>
+    <p class="note">O'yin davomida har 5 ta ovqatdan keyin daraja o'zi oshadi (10 gacha).</p>
+  </section>
+
+  <!-- REJIM -->
+  <section class="screen" id="modes">
+    <button class="back" data-go="menu">‹ Menyu</button>
+    <h2>O'yin rejimi</h2>
+    <div class="cards">
+      <button class="card" data-mode="classic"><b>Klassik</b><span>Devorga urilsangiz o'yin tugaydi. Nokia'dagi kabi.</span></button>
+      <button class="card" data-mode="wrap"><b>Cheksiz maydon</b><span>Devordan o'tib, qarama-qarshi tomondan chiqasiz.</span></button>
+    </div>
+  </section>
+
+  <!-- REKORDLAR -->
+  <section class="screen" id="scores">
+    <button class="back" data-go="menu">‹ Menyu</button>
+    <h2>Rekordlar</h2>
+    <div id="scoreList"></div>
+  </section>
+
+  <!-- SOZLAMALAR -->
+  <section class="screen" id="settings">
+    <button class="back" data-go="menu">‹ Menyu</button>
+    <h2>Sozlamalar</h2>
+    <div class="set">Tovush <button class="sw" id="swSound" aria-label="Tovush"></button></div>
+    <div class="set">Katak to'ri <button class="sw" id="swGrid" aria-label="Katak to'ri"></button></div>
+    <div class="set">Ilon rangi <div class="colors" id="colors"></div></div>
+    <div class="set">Rekordlarni o'chirish <button class="lv" id="clearScores" style="aspect-ratio:auto;padding:8px 14px;font-size:14px;border-radius:12px">O'chirish</button></div>
+  </section>
+
+  <!-- YORDAM -->
+  <section class="screen" id="help">
+    <button class="back" data-go="menu">‹ Menyu</button>
+    <h2>Qanday o'ynaladi</h2>
+    <p class="note">Yo'nalish: strelka tugmalari yoki W A S D. Telefonda ekranda barmoq bilan suring yoki pastdagi tugmalardan foydalaning.</p>
+    <p class="note">Pauza: P yoki bo'sh joy tugmasi.</p>
+    <p class="note">Qizil-pushti ovqat: +10 ball va ilon o'sadi.<br>Oltin yulduz: cheklangan vaqt ichida yeng, +50 ball.</p>
+    <p class="note">O'z tanangizga urilmang. Klassik rejimda devorga ham urilmang.</p>
+  </section>
+
+  <!-- O'YIN -->
+  <section class="screen" id="play">
+    <div class="hud">
+      <div class="stat"><span>Ball</span><b id="hScore">0</b></div>
+      <div class="stat"><span>Daraja</span><b id="hLevel">1</b></div>
+      <div class="stat"><span>Rekord</span><b id="hBest">0</b></div>
+      <button class="pbtn" id="pauseBtn" aria-label="Pauza">II</button>
+    </div>
+    <div class="bar"><i id="hBar"></i></div>
+    <div class="boardwrap">
+      <canvas id="cv"></canvas>
+      <div class="overlay" id="ovPause">
+        <h2>Pauza</h2>
+        <button class="row main" id="resume" style="justify-content:center">Davom etish</button>
+        <button class="row" id="toMenu1">Menyuga chiqish</button>
+      </div>
+      <div class="overlay" id="ovOver">
+        <h2>O'yin tugadi</h2>
+        <div class="big" id="oScore">0</div>
+        <p class="sub" id="oInfo"></p>
+        <button class="row main" id="again" style="justify-content:center">Qayta o'ynash</button>
+        <button class="row" id="toMenu2">Menyuga chiqish</button>
+      </div>
+    </div>
+    <div class="pad">
+      <button class="u" data-d="u">▲</button><button class="l" data-d="l">◀</button><button class="d" data-d="d">▼</button><button class="r" data-d="r">▶</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const COLORS = [['#3EE6C3','#5B8CFF'],['#FF9F5A','#FF5E8A'],['#B58CFF','#5BD2FF'],['#FFD34E','#8BE35B']];
+const cfg = Object.assign({level:1, mode:'classic', sound:true, grid:true, color:0}, store.get('snake_cfg', {}));
+const saveCfg = () => store.set('snake_cfg', cfg);
+const MODE_NAME = {classic:'Klassik', wrap:'Cheksiz'};
+
+/* ---------- Ekranlar ---------- */
+function show(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if(id === 'menu') refreshMenu();
+  if(id === 'scores') renderScores();
+  if(id !== 'play') state = 'idle';
+}
+function refreshMenu(){
+  $('#mLevel').textContent = 'Daraja ' + cfg.level;
+  $('#mLevel2').textContent = cfg.level;
+  $('#mMode').textContent = MODE_NAME[cfg.mode];
+  $('#mBest').textContent = bestScore();
+  const c = COLORS[cfg.color];
+  document.documentElement.style.setProperty('--a', c[0]);
+  document.documentElement.style.setProperty('--b', c[1]);
+}
+$$('[data-go]').forEach(b => b.onclick = () => {
+  const g = b.dataset.go;
+  if(g === 'start') startGame(); else show(g);
+  beep(520, .05);
+});
+
+/* Daraja tanlash */
+for(let i = 1; i <= 10; i++){
+  const b = document.createElement('button');
+  b.className = 'lv'; b.textContent = i;
+  b.onclick = () => { cfg.level = i; saveCfg(); markLevels(); beep(600 + i*40, .06); };
+  $('#lvGrid').appendChild(b);
+}
+const markLevels = () => $$('.lv[class*=lv]').length && $$('#lvGrid .lv').forEach((b, i) => b.classList.toggle('sel', i + 1 === cfg.level));
+/* Rejim */
+function markModes(){ $$('.card').forEach(c => c.classList.toggle('sel', c.dataset.mode === cfg.mode)); }
+$$('.card').forEach(c => c.onclick = () => { cfg.mode = c.dataset.mode; saveCfg(); markModes(); beep(560, .06); });
+/* Sozlamalar */
+function markSettings(){
+  $('#swSound').classList.toggle('on', cfg.sound);
+  $('#swGrid').classList.toggle('on', cfg.grid);
+  $$('.col').forEach((c, i) => c.classList.toggle('sel', i === cfg.color));
+}
+COLORS.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'col'; d.style.background = `linear-gradient(135deg,${c[0]},${c[1]})`;
+  d.onclick = () => { cfg.color = i; saveCfg(); markSettings(); refreshMenu(); };
+  $('#colors').appendChild(d);
+});
+$('#swSound').onclick = () => { cfg.sound = !cfg.sound; saveCfg(); markSettings(); beep(600, .08); };
+$('#swGrid').onclick = () => { cfg.grid = !cfg.grid; saveCfg(); markSettings(); };
+$('#clearScores').onclick = () => { store.set('snake_scores', []); renderScores(); refreshMenu(); };
+
+/* ---------- Rekordlar ---------- */
+const getScores = () => store.get('snake_scores', []);
+const bestScore = () => getScores().reduce((m, s) => Math.max(m, s.score), 0);
+function addScore(score, level){
+  if(score <= 0) return;
+  const list = getScores();
+  list.push({score, level, mode:cfg.mode, date:new Date().toLocaleDateString('uz-UZ')});
+  list.sort((a, b) => b.score - a.score);
+  store.set('snake_scores', list.slice(0, 8));
+}
+function renderScores(){
+  const list = getScores(), box = $('#scoreList');
+  box.innerHTML = list.length ? '' : '<p class="empty">Hozircha rekord yo\'q. Birinchi o\'yinni boshlang.</p>';
+  list.forEach((s, i) => {
+    const r = document.createElement('div');
+    r.className = 'score-row';
+    r.innerHTML = `<div><b>${s.score}</b><br><span>${MODE_NAME[s.mode] || ''}, ${s.date}</span></div><span>Daraja ${s.level}</span>`;
+    box.appendChild(r);
+  });
+}
+
+/* ---------- Tovush ---------- */
+let actx;
+function beep(freq, dur = .08, type = 'sine', vol = .06){
+  if(!cfg.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+
+/* ---------- O'yin ---------- */
+const N = 20;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let cell = 20, state = 'idle'; // idle | ready | play | pause | over
+let snake, dir, queue, food, bonus, score, eaten, level, lastTick = 0, spawned, flash = 0;
+const DIRS = {u:[0,-1], d:[0,1], l:[-1,0], r:[1,0]};
+
+function resize(){
+  const w = Math.min(window.innerWidth - 40, window.innerHeight - 400, 460);
+  cell = Math.max(10, Math.floor(w / N));
+  const size = cell * N, dpr = window.devicePixelRatio || 1;
+  cv.style.width = cv.style.height = size + 'px';
+  cv.width = cv.height = size * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+
+const speed = () => Math.max(200 - (level - 1) * 17, 52);
+
+function startGame(){
+  show('play'); resize();
+  snake = [{x:10, y:10}, {x:9, y:10}, {x:8, y:10}];
+  dir = 'r'; queue = []; score = 0; eaten = 0; spawned = 0; bonus = null;
+  level = cfg.level; food = null; placeFood();
+  $('#ovOver').classList.remove('show'); $('#ovPause').classList.remove('show');
+  state = 'ready'; updateHud();
+}
+function emptyCell(){
+  let p, tries = 0;
+  do{ p = {x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N)}; tries++; }
+  while(tries < 500 && (snake.some(s => s.x === p.x && s.y === p.y) || (food && food.x === p.x && food.y === p.y) || (bonus && bonus.x === p.x && bonus.y === p.y)));
+  return p;
+}
+function placeFood(){
+  food = emptyCell(); spawned++;
+  if(spawned % 6 === 0 && !bonus){ const b = emptyCell(); bonus = {x:b.x, y:b.y, exp:performance.now() + 6500, life:6500}; }
+}
+function updateHud(){
+  $('#hScore').textContent = score; $('#hLevel').textContent = level;
+  $('#hBest').textContent = Math.max(bestScore(), score);
+  $('#hBar').style.width = (level >= 10 ? 100 : (eaten % 5) / 5 * 100) + '%';
+}
+function setDir(d){
+  if(state === 'ready'){ state = 'play'; lastTick = performance.now(); }
+  const last = queue.length ? queue[queue.length-1] : dir;
+  const opp = {u:'d', d:'u', l:'r', r:'l'};
+  if(d !== last && d !== opp[last] && queue.length < 3) queue.push(d);
+}
+function step(){
+  if(queue.length) dir = queue.shift();
+  const [dx, dy] = DIRS[dir];
+  let h = {x:snake[0].x + dx, y:snake[0].y + dy};
+  if(cfg.mode === 'wrap'){ h.x = (h.x + N) % N; h.y = (h.y + N) % N; }
+  else if(h.x < 0 || h.y < 0 || h.x >= N || h.y >= N) return gameOver();
+  const ate = food && h.x === food.x && h.y === food.y;
+  const body = ate ? snake : snake.slice(0, -1);
+  if(body.some(s => s.x === h.x && s.y === h.y)) return gameOver();
+  snake.unshift(h);
+  if(ate){
+    eaten++; score += 10 * Math.ceil(level / 2) + 0; beep(740, .07, 'triangle');
+    if(eaten % 5 === 0 && level < 10){ level++; flash = performance.now(); beep(980, .2, 'square', .04); }
+    placeFood();
+  } else snake.pop();
+  if(bonus){
+    if(h.x === bonus.x && h.y === bonus.y){ score += 50; bonus = null; beep(1200, .15, 'triangle'); }
+    else if(performance.now() > bonus.exp) bonus = null;
+  }
+  updateHud();
+}
+function gameOver(){
+  state = 'over'; beep(160, .4, 'sawtooth', .05);
+  const wasBest = score > bestScore();
+  addScore(score, level);
+  $('#oScore').textContent = score;
+  $('#oInfo').textContent = (wasBest ? 'Yangi rekord! ' : '') + 'Daraja ' + level + ', ' + MODE_NAME[cfg.mode] + ' rejim';
+  $('#ovOver').classList.add('show');
+}
+function pause(on){
+  if(state === 'play' && on){ state = 'pause'; $('#ovPause').classList.add('show'); }
+  else if(state === 'pause' && !on){ state = 'play'; lastTick = performance.now(); $('#ovPause').classList.remove('show'); }
+}
+
+/* ---------- Chizish ---------- */
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`; };
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+function draw(t){
+  if(!snake) return;
+  const S = cell * N, c = COLORS[cfg.color];
+  ctx.clearRect(0, 0, S, S);
+  if(cfg.grid){
+    ctx.fillStyle = '#ffffff0d';
+    for(let x = 0; x < N; x++) for(let y = 0; y < N; y++) if((x + y) % 2 === 0) ctx.fillRect(x*cell, y*cell, cell, cell);
+  }
+  // oddiy ovqat
+  if(food){
+    const p = 1 + Math.sin(t / 170) * .08, cx = (food.x + .5) * cell, cy = (food.y + .5) * cell;
+    ctx.shadowColor = '#FF5E8A'; ctx.shadowBlur = cell * .8;
+    ctx.fillStyle = '#FF5E8A'; ctx.beginPath(); ctx.arc(cx, cy, cell * .34 * p, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#ffffff88'; ctx.beginPath(); ctx.arc(cx - cell*.1, cy - cell*.1, cell*.08, 0, 7); ctx.fill();
+  }
+  // bonus ovqat
+  if(bonus){
+    const left = bonus.exp - performance.now();
+    if(left <= 0) bonus = null;
+    else if(left > 1500 || Math.floor(t / 120) % 2){
+      const cx = (bonus.x + .5) * cell, cy = (bonus.y + .5) * cell, R = cell * (.46 + Math.sin(t / 120) * .04);
+      ctx.shadowColor = '#FFC857'; ctx.shadowBlur = cell;
+      ctx.fillStyle = '#FFC857'; ctx.beginPath();
+      for(let i = 0; i < 10; i++){ const r = i % 2 ? R * .45 : R, a = -Math.PI/2 + i * Math.PI / 5; ctx.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r); }
+      ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    }
+  }
+  // ilon
+  const L = snake.length;
+  for(let i = L - 1; i >= 0; i--){
+    const s = snake[i], k = L > 1 ? i / (L - 1) : 0, g = i === 0 ? 0 : 1.5;
+    ctx.fillStyle = mix(c[0], c[1], Math.min(1, k * 1.1));
+    if(i === 0){ ctx.shadowColor = c[0]; ctx.shadowBlur = cell * .7; }
+    rr(s.x*cell + g, s.y*cell + g, cell - g*2, cell - g*2, cell * .32); ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  // ko'zlar
+  const h = snake[0], [dx, dy] = DIRS[dir], cx = (h.x + .5) * cell, cy = (h.y + .5) * cell;
+  const px = -dy, py = dx;
+  ctx.fillStyle = '#0a1030';
+  [-1, 1].forEach(sd => { ctx.beginPath(); ctx.arc(cx + dx*cell*.16 + px*sd*cell*.19, cy + dy*cell*.16 + py*sd*cell*.19, cell*.09, 0, 7); ctx.fill(); });
+  // daraja oshganda yozuv
+  if(t - flash < 1100){
+    ctx.globalAlpha = 1 - (t - flash) / 1100;
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${cell*1.6}px Sora,system-ui,sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('Daraja ' + level, S/2, S/2 - (t - flash) * .03); ctx.globalAlpha = 1;
+  }
+  if(state === 'ready'){
+    ctx.fillStyle = '#F2EFFF'; ctx.font = `600 ${cell*.75}px Sora,system-ui,sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText("Boshlash uchun yo'nalish tanlang", S/2, S*.72);
+  }
+}
+function loop(t){
+  if(state === 'play' && t - lastTick >= speed()){ lastTick = t; step(); }
+  draw(t); requestAnimationFrame(loop);
+}
+
+/* ---------- Boshqaruv ---------- */
+const KEYS = {ArrowUp:'u', ArrowDown:'d', ArrowLeft:'l', ArrowRight:'r', w:'u', s:'d', a:'l', d:'r', W:'u', S:'d', A:'l', D:'r'};
+document.addEventListener('keydown', e => {
+  if(!$('#play').classList.contains('active')) return;
+  if(KEYS[e.key]){ e.preventDefault(); if(state === 'play' || state === 'ready') setDir(KEYS[e.key]); }
+  else if(e.key === 'p' || e.key === 'P' || e.key === ' '){ e.preventDefault(); state === 'pause' ? pause(false) : pause(true); }
+  else if(e.key === 'Escape'){ state === 'pause' ? pause(false) : pause(true); }
+  else if(e.key === 'Enter' && state === 'over') startGame();
+});
+$$('.pad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if(state === 'play' || state === 'ready') setDir(b.dataset.d); }));
+let t0 = null;
+cv.addEventListener('touchstart', e => { t0 = e.touches[0]; }, {passive:true});
+cv.addEventListener('touchmove', e => {
+  if(!t0) return;
+  const t = e.touches[0], dx = t.clientX - t0.clientX, dy = t.clientY - t0.clientY;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) > 24){
+    if(state === 'play' || state === 'ready') setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'));
+    t0 = t;
+  }
+}, {passive:true});
+$('#pauseBtn').onclick = () => state === 'pause' ? pause(false) : pause(true);
+$('#resume').onclick = () => pause(false);
+$('#again').onclick = startGame;
+$('#toMenu1').onclick = $('#toMenu2').onclick = () => show('menu');
+document.addEventListener('visibilitychange', () => { if(document.hidden) pause(true); });
+
+/* Boshlash */
+markLevels(); markModes(); markSettings(); refreshMenu(); resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
